@@ -54,7 +54,9 @@ public class SchemesListHandler implements ConversationStateHandler {
             session.setPaginationOffset(currentOffset);
 
             List<UUID> pageIds = schemeIds.stream().skip(currentOffset).limit(3).collect(Collectors.toList());
-            List<Scheme> pageSchemes = schemeRepository.findAllById(pageIds);
+            Map<UUID, Scheme> fetched = schemeRepository.findAllById(pageIds).stream()
+                    .collect(Collectors.toMap(Scheme::getId, scheme -> scheme));
+            List<Scheme> pageSchemes = pageIds.stream().map(fetched::get).filter(Objects::nonNull).toList();
             String listMsg = formatter.formatSchemeList(pageSchemes, currentOffset / 3, 3, schemeIds.size(), lang);
             return StateTransitionResult.of(SessionStateType.SCHEMES_LIST, listMsg);
         }
@@ -75,7 +77,7 @@ public class SchemesListHandler implements ConversationStateHandler {
 
         // 3. Select Scheme by Name / Code lookup
         Optional<Scheme> byCode = schemeRepository.findByCode(input.toUpperCase());
-        if (byCode.isPresent()) {
+        if (byCode.isPresent() && schemeIds.contains(byCode.get().getId())) {
             session.setLastPromptSent(byCode.get().getId().toString());
             return StateTransitionResult.of(SessionStateType.SCHEME_DETAILS, formatter.formatSchemeDetail(byCode.get(), lang));
         }

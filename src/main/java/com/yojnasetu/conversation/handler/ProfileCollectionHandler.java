@@ -122,19 +122,21 @@ public class ProfileCollectionHandler implements ConversationStateHandler {
     }
 
     private BigDecimal extractIncome(String input) {
-        String clean = input.replaceAll("[^0-9]", "");
-        if (!clean.isEmpty()) {
-            try {
-                return new BigDecimal(clean);
-            } catch (Exception ignored) {}
+        String amount = input.toLowerCase(java.util.Locale.ROOT).trim();
+        Matcher match = Pattern.compile("^(?:₹|rs\\.?)?\\s*(\\d+|\\d{1,2}(?:,\\d{2})*,\\d{3}|\\d{1,3}(?:,\\d{3})+)(?:\\.(\\d{1,2}))?\\s*(lakh[s]?|lac[s]?|लाख|k|thousand|हजार)?$").matcher(amount);
+        if (!match.matches()) return null;
+        String decimals = match.group(2) == null ? "" : "." + match.group(2);
+        BigDecimal value = new BigDecimal(match.group(1).replace(",", "") + decimals);
+        if (match.group(3) != null) {
+            value = value.movePointRight(match.group(3).matches("k|thousand|हजार") ? 3 : 5);
         }
-        return null;
+        return value.compareTo(new BigDecimal("9999999999.99")) <= 0 ? value : null;
     }
 
     private GenderType parseGender(String input) {
-        String val = input.trim().toLowerCase();
-        if (val.equals("1") || val.contains("male") || val.contains("पुरुष") || val.contains("aadmi")) return GenderType.MALE;
-        if (val.equals("2") || val.contains("female") || val.contains("महिला") || val.contains("aurat")) return GenderType.FEMALE;
+        String val = input.trim().toLowerCase(java.util.Locale.ROOT);
+        if (val.equals("2") || val.matches(".*\\bfemale\\b.*") || val.contains("महिला") || val.contains("aurat")) return GenderType.FEMALE;
+        if (val.equals("1") || val.matches(".*\\bmale\\b.*") || val.contains("पुरुष") || val.contains("aadmi")) return GenderType.MALE;
         if (val.equals("3") || val.contains("other") || val.contains("अन्य")) return GenderType.ALL;
         return null;
     }

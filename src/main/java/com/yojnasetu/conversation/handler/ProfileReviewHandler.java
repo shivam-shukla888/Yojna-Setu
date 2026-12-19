@@ -45,7 +45,7 @@ public class ProfileReviewHandler implements ConversationStateHandler {
         String input = message.text().trim().toLowerCase();
         String lang = user != null ? user.getPreferredLanguage() : "hi";
 
-        if (input.equals("1") || input.contains("yes") || input.contains("हाँ") || input.contains("ha") || input.contains("confirm")) {
+        if (List.of("1", "yes", "हाँ", "हां", "ha", "haan", "confirm").contains(input)) {
             // 1. Confirm and complete profile
             profile.setProfileComplete(true);
             userProfileRepository.save(profile);
@@ -70,8 +70,13 @@ public class ProfileReviewHandler implements ConversationStateHandler {
 
             return StateTransitionResult.of(SessionStateType.SCHEMES_LIST, listMsg);
 
-        } else if (input.equals("2") || input.contains("no") || input.contains("नहीं") || input.contains("edit") || input.contains("nahi")) {
+        } else if (List.of("2", "no", "नहीं", "edit", "nahi", "change").contains(input)) {
             // Reset profile fields for fresh collection
+            session.setCachedEligibleSchemes(null);
+            session.setLastPromptSent(null);
+            session.setPaginationOffset(0);
+            profile.setReligion("ALL");
+            profile.setDifferentlyAbled(false);
             profile.setAge(null);
             profile.setGender((com.yojnasetu.model.enums.GenderType) null);
             profile.setState(null);

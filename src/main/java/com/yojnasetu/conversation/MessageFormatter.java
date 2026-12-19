@@ -12,14 +12,14 @@ public class MessageFormatter {
     public String formatWelcome(String lang) {
         if ("hi".equalsIgnoreCase(lang)) {
             return "🇮🇳 *नमस्ते! Yojna Setu में आपका स्वागत है.*\n\n" +
-                    "मैं आपका सरकारी योजना सहायक हूँ। मैं आपको केंद्र और राज्य सरकार की योजनाओं की सही जानकारी और पात्रता जाँचने में मदद करूँगा।\n\n" +
+                    "यह एक स्वतंत्र डेमो है। कृपया पात्रता की पुष्टि संबंधित विभाग से करें।\n\n" +
                     "कृपया अपनी भाषा चुनें:\n" +
                     "1. हिंदी (Hindi)\n" +
                     "2. Hinglish\n" +
                     "3. English";
         }
         return "🇮🇳 *Welcome to Yojna Setu!*\n\n" +
-                "I am your official government welfare assistant. I help you discover central and state schemes you qualify for.\n\n" +
+                "I am an independent demo assistant. Please verify potential matches with the relevant department.\n\n" +
                 "Please choose your language:\n" +
                 "1. हिंदी (Hindi)\n" +
                 "2. Hinglish\n" +
@@ -98,7 +98,7 @@ public class MessageFormatter {
         if ("hi".equalsIgnoreCase(lang)) {
             sb.append("🎯 *आपके लिए पात्र सरकारी योजनाएं (").append(totalEligible).append(" कुल):*\n\n");
         } else {
-            sb.append("🎯 *Schemes You Qualify For (").append(totalEligible).append(" total):*\n\n");
+            sb.append("🎯 *Possible scheme matches (").append(totalEligible).append(" total):*\n\n");
         }
 
         int startIndex = page * pageSize;

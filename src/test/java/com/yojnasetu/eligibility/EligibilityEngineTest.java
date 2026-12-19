@@ -140,4 +140,26 @@ class EligibilityEngineTest {
         valid.setAge(25);
         assertTrue(engine.evaluateScheme(youthScheme, valid).isEligible(), "25yo should qualify for 18-35 range");
     }
+
+    @Test
+    void entityAndInspectorUseSameRules() {
+        Scheme scheme = new Scheme();
+        scheme.setApplicableGenders(Set.of(GenderType.FEMALE));
+        scheme.setApplicableCastes(Set.of(CasteType.OBC));
+        scheme.setTargetState("Assam, Meghalaya, Sikkim");
+        UserProfile profile = new UserProfile();
+        profile.setAge(21);
+        assertFalse(scheme.isEligible(profile));
+        profile.setGender(GenderType.FEMALE);
+        profile.setCaste(CasteType.OBC);
+        profile.setState("meghalaya");
+        assertTrue(scheme.isEligible(profile));
+        assertTrue(engine.evaluateScheme(scheme, profile).isEligible());
+        scheme.setApplicableReligions(Set.of("SIKH"));
+        assertFalse(scheme.isEligible(profile));
+        profile.setReligion("Sikh");
+        assertTrue(scheme.isEligible(profile));
+        scheme.setEndDate(java.time.LocalDate.of(2000, 1, 1));
+        assertFalse(scheme.isEligible(profile));
+    }
 }

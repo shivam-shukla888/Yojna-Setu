@@ -90,4 +90,22 @@ class ConversationOrchestratorTest {
         assertNotNull(helpResponse);
         assertTrue(helpResponse.text().contains("मदद") || helpResponse.text().contains("Help") || helpResponse.text().contains("Yojna Setu"));
     }
+
+    @Test
+    void resetAcceptsLanguageImmediatelyAndReviewDoesNotConfirmChange() {
+        assertTrue(send("3").contains("English"));
+        send("28");
+        send("female");
+        send("Uttar Pradesh");
+        send("OBC");
+        send("1.5 lakh");
+        String review = send("farmer");
+        assertTrue(review.contains("FEMALE"));
+        assertTrue(review.contains("150000"));
+        assertTrue(send("change").contains("age"));
+    }
+
+    private String send(String input) {
+        return orchestrator.processInbound(InboundMessage.ofDemo(TEST_PHONE, input)).text();
+    }
 }

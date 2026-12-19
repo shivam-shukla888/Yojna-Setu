@@ -31,12 +31,30 @@ public class EligibilityEngine {
     }
 
     public EligibilityResult evaluateScheme(Scheme scheme, UserProfile profile) {
+        return check(scheme, profile);
+    }
+
+    public static EligibilityResult check(Scheme scheme, UserProfile profile) {
         if (scheme == null || profile == null) {
             return EligibilityResult.ineligible(scheme, List.of(), "Profile or Scheme is null");
         }
 
         List<CriterionEvaluation> evaluations = new ArrayList<>();
         boolean eligible = true;
+
+        var today = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Kolkata"));
+        if (!scheme.isActive() || (scheme.getStartDate() != null && today.isBefore(scheme.getStartDate()))
+                || (scheme.getEndDate() != null && today.isAfter(scheme.getEndDate()))) {
+            evaluations.add(CriterionEvaluation.fail("STATUS", "Outside the active scheme period"));
+            eligible = false;
+        }
+
+        var religions = scheme.getApplicableReligions();
+        if (religions != null && !religions.isEmpty() && religions.stream().noneMatch(value ->
+                "ALL".equalsIgnoreCase(value) || value.equalsIgnoreCase(profile.getReligion()))) {
+            evaluations.add(CriterionEvaluation.fail("COMMUNITY", "Community requirement not established"));
+            eligible = false;
+        }
 
         // 1. Age Evaluation
         if (profile.getAge() != null) {
@@ -108,7 +126,7 @@ public class EligibilityEngine {
         String targetState = scheme.getTargetState();
         String userState = profile.getState();
         if (targetState != null && !"ALL".equalsIgnoreCase(targetState)) {
-            if (userState == null || !targetState.equalsIgnoreCase(userState.trim())) {
+            if (userState == null || java.util.Arrays.stream(targetState.split(",")).noneMatch(state -> state.trim().equalsIgnoreCase(userState.trim()))) {
                 evaluations.add(CriterionEvaluation.fail("STATE", "Scheme is restricted to " + targetState + ", user is in " + userState));
                 eligible = false;
             } else {

@@ -88,12 +88,15 @@ public class ConversationOrchestrator {
         String lowerText = text.toLowerCase();
         if (lowerText.equals("reset") || lowerText.equals("restart") || lowerText.contains("शुरू")) {
             // Reset profile & session safely
-            session.setCurrentState(SessionStateType.INIT);
+            session.setCurrentState(SessionStateType.LANGUAGE_SELECTION);
+            session.setLastPromptSent(null);
             session.setPaginationOffset(0);
             session.setCachedEligibleSchemes(null);
             sessionRepository.save(session);
 
             profile.setProfileComplete(false);
+            profile.setReligion("ALL");
+            profile.setDifferentlyAbled(false);
             profile.setAge(null);
             profile.setGender((com.yojnasetu.model.enums.GenderType) null);
             profile.setState(null);

@@ -35,8 +35,10 @@ public class LanguageSelectionHandler implements ConversationStateHandler {
             selectedLang = "hi";
         } else if ("2".equals(input) || input.toLowerCase().contains("hinglish")) {
             selectedLang = "hinglish";
-        } else if ("3".equals(input) || input.toLowerCase().contains("english") || input.toLowerCase().contains("en")) {
+        } else if ("3".equals(input) || input.toLowerCase().contains("english") || input.equalsIgnoreCase("en")) {
             selectedLang = "en";
+        } else {
+            return StateTransitionResult.noChange(SessionStateType.LANGUAGE_SELECTION, formatter.formatWelcome("hi"));
         }
 
         if (user != null) {

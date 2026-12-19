@@ -125,55 +125,7 @@ public class Scheme {
      * Accurate deterministic eligibility verification fixing legacy substring bugs.
      */
     public boolean isEligible(UserProfile profile) {
-        if (profile == null) return false;
-
-        // 1. Age Check
-        if (profile.getAge() != null) {
-            int age = profile.getAge();
-            if (minAge != null && age < minAge) return false;
-            if (maxAge != null && age > maxAge) return false;
-        }
-
-        // 2. Gender Check (Fixed: exact enum match or ALL, no "FEMALE".contains("MALE") bug)
-        if (profile.getGender() != null && applicableGenders != null && !applicableGenders.isEmpty()) {
-            boolean hasAll = applicableGenders.contains(GenderType.ALL);
-            boolean matches = applicableGenders.contains(profile.getGender());
-            if (!hasAll && !matches) return false;
-        }
-
-        // 3. Caste Check
-        if (profile.getCaste() != null && applicableCastes != null && !applicableCastes.isEmpty()) {
-            boolean hasAll = applicableCastes.contains(CasteType.ALL);
-            boolean matches = applicableCastes.contains(profile.getCaste());
-            if (!hasAll && !matches) return false;
-        }
-
-        // 4. Income Check
-        if (maxIncome != null && profile.getAnnualIncome() != null) {
-            if (profile.getAnnualIncome().compareTo(maxIncome) > 0) return false;
-        }
-
-        // 5. State Check
-        if (targetState != null && !"ALL".equalsIgnoreCase(targetState)) {
-            if (profile.getState() == null || !targetState.equalsIgnoreCase(profile.getState().trim())) {
-                return false;
-            }
-        }
-
-        // 6. Disability Check
-        if (requiresDisability && !profile.isDifferentlyAbled()) {
-            return false;
-        }
-
-        // 7. Occupation Check
-        if (applicableOccupations != null && !applicableOccupations.isEmpty() && profile.getOccupation() != null) {
-            boolean hasAll = applicableOccupations.contains("ALL");
-            boolean matches = applicableOccupations.stream()
-                    .anyMatch(occ -> occ.equalsIgnoreCase(profile.getOccupation().trim()));
-            if (!hasAll && !matches) return false;
-        }
-
-        return true;
+        return com.yojnasetu.eligibility.EligibilityEngine.check(this, profile).isEligible();
     }
 
     // Getters and Setters
