@@ -22,6 +22,7 @@ public class EligibilityEngine {
         this.schemeRepository = schemeRepository;
     }
 
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public List<EligibilityResult> evaluateAll(UserProfile profile) {
         List<Scheme> activeSchemes = schemeRepository.findByIsActiveTrue();
         return activeSchemes.stream()

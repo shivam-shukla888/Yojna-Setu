@@ -122,7 +122,7 @@ public class DemoChatController {
             );
 
             // Deterministic eligibility evaluation
-            List<EligibilityResult> results = eligibilityEngine.evaluateAll(profile);
+            List<EligibilityResult> results = profile.isProfileComplete() ? eligibilityEngine.evaluateAll(profile) : List.of();
             List<Scheme> eligibleSchemes = results.stream()
                     .filter(EligibilityResult::isEligible)
                     .map(EligibilityResult::scheme)
