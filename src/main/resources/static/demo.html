@@ -419,8 +419,8 @@
                 <br><br>
                 Please choose your preferred language / अपनी पसंदीदा भाषा चुनें:
                 <br>1️⃣ <strong>हिंदी (Hindi)</strong>
-                <br>2️⃣ <strong>English</strong>
-                <br>3️⃣ <strong>Hinglish</strong>
+                <br>2️⃣ <strong>Hinglish</strong>
+                <br>3️⃣ <strong>English</strong>
                 <div class="bubble-meta">System • Just now</div>
             </div>
         </div>
@@ -444,12 +444,12 @@
             </p>
             <div class="quick-actions">
                 <button class="btn-pill" onclick="sendPreset('1')">Language: Hindi (1)</button>
-                <button class="btn-pill" onclick="sendPreset('2')">Language: English (2)</button>
-                <button class="btn-pill" onclick="sendPreset('I am a 28 year old female farmer from Uttar Pradesh earning 1.5 lakh annually')">🌾 UP Female Farmer (₹1.5L)</button>
-                <button class="btn-pill" onclick="sendPreset('I am 21 years old male student from Maharashtra looking for scholarship')">🎓 Maharashtra Student</button>
-                <button class="btn-pill" onclick="sendPreset('Main 65 saal ka senior citizen hu Bihar se, income 80000 hai')">👴 Bihar Senior Citizen (Hinglish)</button>
+                <button class="btn-pill" onclick="sendPreset('3')">Language: English (3)</button>
+                <button class="btn-pill" onclick="runSample(['3','28','female','Uttar Pradesh','OBC','1.5 lakh','farmer'])">🌾 UP Female Farmer (₹1.5L)</button>
+                <button class="btn-pill" onclick="runSample(['3','21','male','Maharashtra','General','90000','student'])">🎓 Maharashtra Student</button>
+                <button class="btn-pill" onclick="runSample(['2','65','male','Bihar','OBC','80000','other'])">👴 Bihar Senior Citizen (Hinglish)</button>
                 <button class="btn-pill" onclick="sendPreset('YES')">Confirm Profile (YES)</button>
-                <button class="btn-pill" onclick="sendPreset('1')">View Next Page (1)</button>
+                <button class="btn-pill" onclick="sendPreset('more')">View Next Page (more)</button>
             </div>
         </div>
 
@@ -503,13 +503,15 @@
 </div>
 
 <script>
-    const DEMO_PHONE = "+919876543210";
+    const DEMO_PHONE = 'demo' + Array.from(crypto.getRandomValues(new Uint8Array(8)), n => n.toString(16).padStart(2, '0')).join('');
+    let busy = false;
 
     function appendMessage(text, isUser) {
         const messagesDiv = document.getElementById('chatMessages');
         const bubble = document.createElement('div');
         bubble.className = `message-bubble ${isUser ? 'bubble-user' : 'bubble-bot'}`;
-        bubble.innerHTML = text.replace(/\n/g, '<br>');
+        bubble.textContent = text;
+        bubble.style.whiteSpace = 'pre-line';
 
         const meta = document.createElement('div');
         meta.className = 'bubble-meta';
@@ -520,13 +522,30 @@
         messagesDiv.scrollTop = messagesDiv.scrollHeight;
     }
 
+    async function runSample(answers) {
+        if (busy) return;
+        busy = true;
+        try {
+            if (!await resetSession()) return;
+            for (const answer of answers) {
+                if (!await submitAnswer(answer)) break;
+            }
+        } finally { busy = false; }
+    }
+
     async function sendMessage() {
+        if (busy) return;
         const input = document.getElementById('userInput');
         const text = input.value.trim();
         if (!text) return;
 
-        appendMessage(text, true);
         input.value = '';
+        busy = true;
+        try { await submitAnswer(text); } finally { busy = false; }
+    }
+
+    async function submitAnswer(text) {
+        appendMessage(text, true);
 
         try {
             const res = await fetch('/api/v1/demo/chat', {
@@ -539,6 +558,7 @@
             if (data.success && data.data) {
                 appendMessage(data.data.replyText, false);
                 updateInspector(data.data);
+                return true;
             } else {
                 appendMessage("❌ Error: " + (data.message || "Failed to process message"), false);
             }
@@ -560,25 +580,32 @@
     }
 
     async function resetChat() {
+        if (busy) return;
+        busy = true;
+        try { await resetSession(); } finally { busy = false; }
+    }
+
+    async function resetSession() {
         try {
-            await fetch('/api/v1/demo/reset', {
+            const response = await fetch('/api/v1/demo/reset', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ phone: DEMO_PHONE })
             });
 
+            if (!response.ok || !(await response.json()).success) throw new Error('Reset failed');
             document.getElementById('chatMessages').innerHTML = `
                 <div class="message-bubble bubble-bot">
                     🔄 <strong>Session has been reset.</strong>
                     <br><br>
                     Please choose your preferred language / अपनी पसंदीदा भाषा चुनें:
                     <br>1️⃣ <strong>हिंदी (Hindi)</strong>
-                    <br>2️⃣ <strong>English</strong>
-                    <br>3️⃣ <strong>Hinglish</strong>
+                    <br>2️⃣ <strong>Hinglish</strong>
+                    <br>3️⃣ <strong>English</strong>
                     <div class="bubble-meta">System • Just now</div>
                 </div>
             `;
-            document.getElementById('stateBadge').textContent = 'INIT';
+            document.getElementById('stateBadge').textContent = 'LANGUAGE_SELECTION';
             document.getElementById('profAge').textContent = '—';
             document.getElementById('profGender').textContent = '—';
             document.getElementById('profCaste').textContent = '—';
@@ -591,8 +618,10 @@
                     Complete profile collection to view real-time deterministic eligibility matching.
                 </div>
             `;
+            return true;
         } catch (err) {
-            console.error(err);
+            appendMessage('Could not start the session. Check the local server and retry Reset.', false);
+            return false;
         }
     }
 
@@ -607,7 +636,7 @@
             document.getElementById('profGender').textContent = p.gender ?? '—';
             document.getElementById('profCaste').textContent = p.caste ?? '—';
             document.getElementById('profState').textContent = p.state ?? '—';
-            document.getElementById('profIncome').textContent = p.annualIncome ? '₹' + Number(p.annualIncome).toLocaleString('en-IN') : '—';
+            document.getElementById('profIncome').textContent = p.annualIncome != null ? '₹' + Number(p.annualIncome).toLocaleString('en-IN') : '—';
             document.getElementById('profOcc').textContent = p.occupation ?? '—';
         }
 
@@ -616,17 +645,25 @@
         }
 
         const schemesList = document.getElementById('schemesList');
-        if (data.eligibleSchemesPreview && data.eligibleSchemesPreview.length > 0) {
-            schemesList.innerHTML = data.eligibleSchemesPreview.map(s => `
-                <div class="scheme-item">
-                    <div class="scheme-code">${s.code} • ${s.ministry}</div>
-                    <div class="scheme-name">${s.name}</div>
-                    <div class="scheme-benefits">${s.benefits.substring(0, 140)}...</div>
-                </div>
-            `).join('');
+        schemesList.replaceChildren();
+        for (const scheme of data.eligibleSchemesPreview ?? []) {
+            const card = document.createElement('div');
+            card.className = 'scheme-item';
+            for (const [kind, value] of Object.entries({
+                code: scheme.code + ' • ' + scheme.ministry,
+                name: scheme.name,
+                benefits: (scheme.benefits ?? '').slice(0, 140)
+            })) {
+                const line = document.createElement('div');
+                line.className = 'scheme-' + kind;
+                line.textContent = value;
+                card.append(line);
+            }
+            schemesList.append(card);
         }
     }
-</script>
 
+    resetChat();
+</script>
 </body>
 </html>
