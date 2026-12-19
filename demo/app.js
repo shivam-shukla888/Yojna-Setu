@@ -49,7 +49,7 @@ function home() {
     <section class="hero">
       <div class="tag">Interactive demo · ${schemes.length} sample schemes</div>
       <h1>${t('Find schemes<br><em>that fit you.</em>','अपनी ज़रूरत की<br><em>योजना खोजें।</em>','Aapki zaroorat,<br><em>aapki yojna.</em>')}</h1>
-      <p>${t('Try a sample profile to explore benefits, see why schemes match and check the documents needed.','उदाहरण से जानें कि कौन सी योजना क्यों मिलती है और किन दस्तावेज़ों की ज़रूरत होगी।','Sample profile se benefits, matching rules aur documents dekhein.')}</p>
+      <p>${t('Compare benefits, matching rules and documents with a sample profile.','उदाहरण से जानें कि कौन सी योजना क्यों मिलती है और किन दस्तावेज़ों की ज़रूरत होगी।','Sample profile se benefits, matching rules aur documents dekhein.')}</p>
     </section>
     <div class="row heading">
       <div><h2>${t('Choose a sample profile','एक उदाहरण चुनें','Sample profile chunein')}</h2>

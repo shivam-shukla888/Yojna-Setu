@@ -18,7 +18,7 @@ button:hover{background:#e6f1ec}
 select,input{background:white;border:1px solid #cddad4;padding:11px 13px;border-radius:11px;min-width:0}
 nav select{font-size:14px;font-weight:600}
 main{margin-top:28px;min-height:72vh}
-.hero{background:#ffefd3 var(--hero) center/cover;border-radius:28px;min-height:352px;padding:44px 5%;display:flex;flex-direction:column;justify-content:center;align-items:start}
+.hero{background:#ffefd3; background-image:linear-gradient(90deg,#ffefd4 6%,#ffefd4ed 35%,transparent 60%),var(--hero);background-size:cover;background-position:center;border-radius:28px;min-height:352px;padding:44px 5%;display:flex;flex-direction:column;justify-content:center;align-items:start}
 .tag,.kicker{font-size:12px;letter-spacing:1.6px;font-weight:750;text-transform:uppercase;color:var(--green)}
 .tag{gap:8px}
 .tag:before{content:'';background:#da6e2c;border-radius:50%;width:9px;height:9px}
@@ -78,7 +78,7 @@ dialog p{margin:10px 0}
 li{margin-bottom:5px}
 .note{font-size:14px;background:#fff4dd;padding:14px;border-radius:12px;margin:18px 0}
 @media(max-width:850px){
-.hero{min-height:305px;padding:30px 4%;background-position:56% center;background-image:linear-gradient(90deg,#ffefd4 4%,#ffefd4bf 42%,transparent 64%),var(--hero)}
+.hero{min-height:305px;padding:30px 4%;background-position:56% center;background-image:linear-gradient(90deg,#ffefd4 4%,#ffefd4e8 43%,transparent 64%),var(--hero)}
 .hero p{max-width:51%;font-size:15px}
 .card{padding:16px}
 .grid{gap:10px}
@@ -91,11 +91,11 @@ nav{min-height:68px;gap:5px}
 nav button{padding:5px;font-size:12px}
 nav select{padding:9px 4px;font-size:13px;width:84px}
 main{margin-top:16px}
-.hero{min-height:355px;justify-content:start;background-image:linear-gradient(#ffefd4 0%,#ffefd4 39%,transparent 63%),var(--hero);background-position:right bottom;background-size:100% 100%,auto 58%;background-repeat:no-repeat;border-radius:21px;padding:22px}
+.hero{min-height:387px;justify-content:start;background-image:linear-gradient(#ffefd4 0%,#ffefd4 51%,transparent 65%),var(--hero);background-position:right bottom;background-size:100% 100%,auto 48%;background-repeat:no-repeat;border-radius:21px;padding:22px}
 .hero p{max-width:100%;font-size:14px;line-height:1.4}
 h1{font-size:38px;margin:11px 0}
 h2{font-size:23px}
-.tag{font-size:10px}
+.tag{font-size:10px;letter-spacing:.9px}
 .heading{align-items:start;flex-direction:column;margin:24px 0 14px}
 .heading p{font-size:14px}
 .grid,.results,.fields{grid-template-columns:1fr}
